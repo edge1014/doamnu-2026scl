@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
 import { normalizeSemester } from "@/lib/semester";
@@ -67,12 +67,15 @@ function normalizeDriveUrl(url: string): string {
 }
 
 function StudentBoardContent() {
+  const exhibitionMode = usePathname().startsWith("/exhibition");
+  const boardPath = exhibitionMode ? "/exhibition/board" : "/board";
+  const homePath = exhibitionMode ? "/exhibition" : "/";
   const { data: sessionData } = useSession();
   const searchParams = useSearchParams();
   const router = useRouter();
   const studentParamId = searchParams.get("student") || "";
   const selectedSemester = normalizeSemester(searchParams.get("semester"));
-  const pdfMode = searchParams.get("pdfMode") === "true";
+  const pdfMode = !exhibitionMode && searchParams.get("pdfMode") === "true";
   const requestedClassDate = searchParams.get("classDate") || "";
 
   const [darkMode, setDarkMode] = useState(false);
@@ -276,7 +279,7 @@ function StudentBoardContent() {
     params.set("semester", selectedSemester);
     if (date) params.set("classDate", date);
     else params.delete("classDate");
-    window.history.replaceState(null, "", `/board?${params.toString()}`);
+    window.history.replaceState(null, "", `${boardPath}?${params.toString()}`);
   };
   const getFilteredRecords = () => {
     if (pdfMode || period === "all") return sortedRecords;
@@ -495,11 +498,12 @@ function StudentBoardContent() {
 
   return (
     <div data-pdf-ready={pdfMode && !adviceLoading && chartReady ? "true" : undefined} style={{ maxWidth: pdfMode ? "680px" : "1100px", margin: "0 auto", padding: pdfMode ? "0px" : "24px 16px" }} className={`animated-fade-in ${pdfMode ? "pdf-mode" : ""}`}>
+      {exhibitionMode && <div className="glass-card" style={{ padding: "10px 14px", marginBottom: "14px", color: "var(--primary)", fontSize: "13px", fontWeight: 700 }}>인증 전시 · 조회 전용</div>}
       
       {/* Navigation bar (hidden in PDF print) */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }} className="no-print">
         <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-          <Link href={`/?semester=${selectedSemester}`} style={{ fontSize: "14px", color: "var(--text-muted)", textDecoration: "none", fontWeight: 600 }}>
+          <Link href={`${homePath}?semester=${selectedSemester}`} style={{ fontSize: "14px", color: "var(--text-muted)", textDecoration: "none", fontWeight: 600 }}>
             평가 홈
           </Link>
           <span style={{ color: "var(--border-subtle)" }}>|</span>
@@ -511,7 +515,7 @@ function StudentBoardContent() {
               <button
                 key={semester}
                 type="button"
-                onClick={() => router.push(`/board?semester=${semester}`)}
+                onClick={() => router.push(`${boardPath}?semester=${semester}`)}
                 className="btn"
                 style={{ padding: "4px 8px", fontSize: "10px", border: "none", borderRadius: "6px", background: selectedSemester === semester ? "var(--primary)" : "transparent", color: selectedSemester === semester ? "#fff" : "var(--text-muted)", fontWeight: selectedSemester === semester ? 700 : 500 }}
               >
@@ -523,7 +527,7 @@ function StudentBoardContent() {
             {darkMode ? <Sun style={{ width: "18px", height: "18px" }} /> : <Moon style={{ width: "18px", height: "18px" }} />}
           </button>
 
-          <div ref={settingsRef} style={{ position: "relative" }}>
+          {!exhibitionMode && <div ref={settingsRef} style={{ position: "relative" }}>
             <button
               id="board-settings-btn"
               onClick={() => setShowSettingsDropdown((prev) => !prev)}
@@ -612,7 +616,7 @@ function StudentBoardContent() {
                 </button>
               </div>
             )}
-          </div>
+          </div>}
 
           <button onClick={() => signOut()} className="theme-switch-btn" style={{ color: "var(--danger)" }} aria-label="Logout">
             <LogOut style={{ width: "18px", height: "18px" }} />
@@ -653,7 +657,7 @@ function StudentBoardContent() {
               .map((s) => (
                 <Link
                   key={s.id}
-                  href={`/board?student=${s.id}&semester=${selectedSemester}`}
+                  href={`${boardPath}?student=${s.id}&semester=${selectedSemester}`}
                   className="btn"
                   style={{
                     padding: "4px 10px",
@@ -675,7 +679,7 @@ function StudentBoardContent() {
       )}
 
       {/* 3. NextAuth Gated Professor Management Panel */}
-      {sessionData && isRegistered && !pdfMode && (
+      {sessionData && isRegistered && !pdfMode && !exhibitionMode && (
         <div className="glass-card no-print animated-slide-up" style={{ marginBottom: "16px", padding: "14px", border: "1px solid rgba(42, 111, 191, 0.25)", background: "rgba(42, 111, 191, 0.03)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
             <div>
@@ -977,7 +981,7 @@ function StudentBoardContent() {
                         <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
                           <span style={{ fontSize: "15px", fontWeight: 700 }}>{fmt(r.score)}</span>
                           <span style={{ fontSize: "10px", color: "var(--text-light)" }}>/ 10</span>
-                          {r.notionUrl && (
+                          {!exhibitionMode && r.notionUrl && (
                             <a href={r.notionUrl} target="_blank" rel="noopener noreferrer" style={{ color: "var(--text-light)", display: "inline-flex", alignItems: "center" }} className="no-print">
                               <ExternalLink style={{ width: "12px", height: "12px", marginLeft: "3px" }} />
                             </a>

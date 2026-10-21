@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useSession, signIn, signOut } from "next-auth/react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { DEFAULT_SEMESTER, normalizeSemester, type SemesterKey } from "@/lib/semester";
 import { combineEvaluationsForSessionDate } from "@/lib/session-progress";
 import { saveHealthReports } from "@/lib/health-report-download";
@@ -59,6 +60,7 @@ interface Evaluation {
 }
 
 export default function Home() {
+  const exhibitionMode = usePathname().startsWith("/exhibition");
   const { data: sessionData, status } = useSession();
   const [darkMode, setDarkMode] = useState(false);
   
@@ -133,7 +135,7 @@ export default function Home() {
   const [exportCurrentName, setExportCurrentName] = useState("");
 
   const evalPanelRef = useRef<HTMLDivElement>(null);
-  const isReadOnly = selectedSemester === "2026-1";
+  const isReadOnly = exhibitionMode || selectedSemester === "2026-1";
   const activeSessionDivision = sessions.find((session) => session.id === currentSessionId)?.division;
   const overallDivision: "1분반" | "2분반" = selectedSemester === "2026-2" && currentFilter !== "all"
     ? currentFilter
@@ -225,7 +227,7 @@ export default function Home() {
                 }
               }
             } else {
-              setShowRegisterModal(true);
+              if (!exhibitionMode) setShowRegisterModal(true);
               setRegName(data.authInfo.name);
             }
           }
@@ -700,12 +702,13 @@ export default function Home() {
 
   return (
     <div style={{ maxWidth: "800px", margin: "0 auto", padding: "24px 16px 60px" }} className="animated-fade-in">
+      {exhibitionMode && <div className="glass-card" style={{ padding: "10px 14px", marginBottom: "14px", color: "var(--primary)", fontSize: "13px", fontWeight: 700 }}>인증 전시 · 조회 전용</div>}
       {/* 1. Navigation & Floating Options */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }} className="no-print">
         <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
           <span style={{ fontSize: "14px", fontWeight: 700, color: "var(--text-muted)" }}>교수 평가 입력폼</span>
           <span style={{ color: "var(--border-subtle)" }}>|</span>
-          <Link href={`/board?semester=${selectedSemester}`} style={{ fontSize: "14px", color: "var(--primary)", textDecoration: "none", fontWeight: 600 }}>
+          <Link href={`${exhibitionMode ? "/exhibition/board" : "/board"}?semester=${selectedSemester}`} style={{ fontSize: "14px", color: "var(--primary)", textDecoration: "none", fontWeight: 600 }}>
             학생 크리틱 대시보드
           </Link>
         </div>
@@ -715,7 +718,7 @@ export default function Home() {
           </button>
 
           {/* ⚙️ 설정 드롭다운 */}
-          <div ref={settingsRef} style={{ position: "relative" }}>
+          {!exhibitionMode && <div ref={settingsRef} style={{ position: "relative" }}>
             <button
               id="settings-btn"
               onClick={() => setShowSettingsDropdown((prev) => !prev)}
@@ -848,7 +851,7 @@ export default function Home() {
                 </button>
               </div>
             )}
-          </div>
+          </div>}
 
           <button onClick={() => signOut()} className="theme-switch-btn" style={{ color: "var(--danger)" }} aria-label="Logout">
             <LogOut style={{ width: "18px", height: "18px" }} />
@@ -888,7 +891,7 @@ export default function Home() {
               ))}
             </div>
             <div style={{ fontSize: "10px", color: isReadOnly ? "var(--danger)" : "var(--text-light)" }}>
-              {isReadOnly ? "건축설계 A · 1학기 조회 전용" : "건축설계 B · 2026학년도 2학기"}
+              {exhibitionMode ? "인증 전시 · 조회 전용" : isReadOnly ? "건축설계 A · 1학기 조회 전용" : "건축설계 B · 2026학년도 2학기"}
             </div>
           </div>
         </div>
@@ -1163,7 +1166,7 @@ export default function Home() {
 
           {/* Actions */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            {evalMap[selectedStudent.id]?.notionUrl ? (
+            {!exhibitionMode && evalMap[selectedStudent.id]?.notionUrl ? (
               <a 
                 href={evalMap[selectedStudent.id].notionUrl} 
                 target="_blank" 
