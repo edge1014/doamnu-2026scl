@@ -67,7 +67,7 @@ export default function Home() {
   // App Data States
   const [students, setStudents] = useState<Student[]>([]);
   const [sessions, setSessions] = useState<Session[]>([]);
-  const [selectedSemester, setSelectedSemester] = useState<SemesterKey>(DEFAULT_SEMESTER);
+  const [selectedSemester, setSelectedSemester] = useState<SemesterKey>(exhibitionMode ? "2026-1" : DEFAULT_SEMESTER);
   const [evalMap, setEvalMap] = useState<Record<string, Evaluation>>({});
   const [dateEvalMap, setDateEvalMap] = useState<Record<string, Evaluation>>({});
   const [loading, setLoading] = useState(true);
@@ -162,7 +162,8 @@ export default function Home() {
 
   // 1. Theme Configuration
   useEffect(() => {
-    setSelectedSemester(normalizeSemester(new URLSearchParams(window.location.search).get("semester")));
+    const requestedSemester = new URLSearchParams(window.location.search).get("semester");
+    setSelectedSemester(requestedSemester ? normalizeSemester(requestedSemester) : exhibitionMode ? "2026-1" : DEFAULT_SEMESTER);
     const isDark = localStorage.getItem("theme") === "dark";
     setDarkMode(isDark);
     if (isDark) document.body.classList.add("dark");
@@ -197,9 +198,11 @@ export default function Home() {
           if (data.sessions) {
             setSessions(data.sessions);
             if (selectedSemester === "2026-1" && data.sessions.length > 0) {
-              // Select most recent session by default
-              setCurrentSessionId(data.sessions[0].id);
-              setOverallText(getSessionOverall(data.sessions[0]));
+              const initialSession = exhibitionMode
+                ? data.sessions.find((session: Session) => session.date.slice(0, 10) === "2026-05-08") || data.sessions[0]
+                : data.sessions[0];
+              setCurrentSessionId(initialSession.id);
+              setOverallText(getSessionOverall(initialSession));
             }
           }
           let resolvedProfessors = ["김태훈", "정미연", "하신해"];
