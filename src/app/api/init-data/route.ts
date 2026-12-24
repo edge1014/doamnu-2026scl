@@ -2,9 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { fetchStudents, fetchSessions, fetchProfessors, findDefaultProfessor } from "@/lib/notion";
 import { normalizeSemester } from "@/lib/semester";
 import { requireProfessor } from "@/lib/api-auth";
+import { rateLimit, clientIp, tooManyRequests } from "@/lib/rate-limit";
 
 export async function GET(req: NextRequest) {
   try {
+    const limit = rateLimit(`read:${clientIp(req)}`, 120, 60 * 1000);
+    if (!limit.allowed) return tooManyRequests(limit.retryAfterSeconds);
+
     const guard = await requireProfessor();
     if (!guard.allowed) return guard.response;
 

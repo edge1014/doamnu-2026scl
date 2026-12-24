@@ -4,12 +4,16 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { isReadOnlySemester, normalizeSemester } from "@/lib/semester";
 import { requireProfessor } from "@/lib/api-auth";
+import { rateLimit, clientIp, tooManyRequests } from "@/lib/rate-limit";
 
 const openRouterApiKey = process.env.OPENROUTER_API_KEY;
 const openRouterModel = process.env.OPENROUTER_MODEL || "google/gemini-2.5-flash";
 
 export async function GET(req: NextRequest) {
   try {
+    const limit = rateLimit(`read:${clientIp(req)}`, 120, 60 * 1000);
+    if (!limit.allowed) return tooManyRequests(limit.retryAfterSeconds);
+
     const guard = await requireProfessor();
     if (!guard.allowed) return guard.response;
 
@@ -35,6 +39,10 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    // AI 조언 생성은 OpenRouter 비용이 드는 호출이라 횟수를 제한한다
+    const limit = rateLimit(`advice:${clientIp(req)}`, 20, 60 * 60 * 1000);
+    if (!limit.allowed) return tooManyRequests(limit.retryAfterSeconds);
+
     if (!openRouterApiKey) {
       return NextResponse.json({ error: "OPENROUTER_API_KEY 설정이 누락되었습니다." }, { status: 500 });
     }

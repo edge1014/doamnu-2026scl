@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
 import { registerProfessor, fetchProfessors, findDefaultProfessor } from "@/lib/notion";
+import { rateLimit, clientIp, tooManyRequests } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
+    // 패스코드 추측 시도를 막기 위해 IP당 10분에 5번으로 제한
+    const limit = rateLimit(`register-professor:${clientIp(req)}`, 5, 10 * 60 * 1000);
+    if (!limit.allowed) return tooManyRequests(limit.retryAfterSeconds);
+
     const body = await req.json();
     const { name, email, classes, passcode } = body;
 
