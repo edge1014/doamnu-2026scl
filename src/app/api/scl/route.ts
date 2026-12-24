@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchStudentEvaluations } from "@/lib/notion";
 import { normalizeSemester } from "@/lib/semester";
+import { requireProfessor } from "@/lib/api-auth";
 
 export async function GET(req: NextRequest) {
   try {
+    const guard = await requireProfessor();
+    if (!guard.allowed) return guard.response;
+
     const { searchParams } = new URL(req.url);
     const studentId = searchParams.get("studentId");
     const semester = normalizeSemester(searchParams.get("semester"));

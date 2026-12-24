@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchStudents, fetchSessions, fetchProfessors, findDefaultProfessor } from "@/lib/notion";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { normalizeSemester } from "@/lib/semester";
+import { requireProfessor } from "@/lib/api-auth";
 
 export async function GET(req: NextRequest) {
   try {
+    const guard = await requireProfessor();
+    if (!guard.allowed) return guard.response;
+
     const semester = normalizeSemester(req.nextUrl.searchParams.get("semester"));
-    const session: any = await getServerSession(authOptions);
-    const sessionEmail = session?.user?.email;
+    const sessionEmail = guard.email;
 
     const [students, sessions, professors] = await Promise.all([
       fetchStudents(semester),
@@ -32,7 +33,7 @@ export async function GET(req: NextRequest) {
       )),
       authInfo: {
         isRegistered: !!matchedProf,
-        name: matchedProf ? matchedProf.name : session?.user?.name || "",
+        name: matchedProf ? matchedProf.name : "",
         email: sessionEmail || "",
         classes: matchedProf ? matchedProf.classes : [],
       }

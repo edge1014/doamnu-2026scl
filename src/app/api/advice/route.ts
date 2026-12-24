@@ -3,12 +3,16 @@ import { fetchStudentAdvice, saveStudentAdvice, fetchStudentEvaluations, fetchSe
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { isReadOnlySemester, normalizeSemester } from "@/lib/semester";
+import { requireProfessor } from "@/lib/api-auth";
 
 const openRouterApiKey = process.env.OPENROUTER_API_KEY;
 const openRouterModel = process.env.OPENROUTER_MODEL || "google/gemini-2.5-flash";
 
 export async function GET(req: NextRequest) {
   try {
+    const guard = await requireProfessor();
+    if (!guard.allowed) return guard.response;
+
     const { searchParams } = new URL(req.url);
     const studentId = searchParams.get("studentId");
     const semester = normalizeSemester(searchParams.get("semester"));
