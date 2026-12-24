@@ -95,7 +95,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error("Error creating PDF:", error);
-    const message = error instanceof Error ? error.message : "PDF 생성 실패";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: "PDF 생성 실패" }, { status: 500 });
   }
 }

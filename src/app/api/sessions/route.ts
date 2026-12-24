@@ -46,6 +46,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, session: newSession });
   } catch (error: unknown) {
     console.error("Error in sessions api route:", error);
-    return NextResponse.json({ error: error instanceof Error ? error.message : "수업 세션 생성 실패" }, { status: 500 });
+    return NextResponse.json({ error: "수업 세션 생성 실패" }, { status: 500 });
   }
 }

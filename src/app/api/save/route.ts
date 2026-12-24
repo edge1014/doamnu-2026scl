@@ -76,6 +76,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (error: any) {
     console.error("Error in save api route:", error);
-    return NextResponse.json({ error: error.message || "평가 기록 저장 실패" }, { status: 500 });
+    return NextResponse.json({ error: "평가 기록 저장 실패" }, { status: 500 });
   }
 }

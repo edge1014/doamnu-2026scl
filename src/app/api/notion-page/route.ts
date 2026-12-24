@@ -99,7 +99,7 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error("Notion page generation error:", error);
     return NextResponse.json(
-      { error: error.message || "서버 오류가 발생했습니다." },
+      { error: "서버 오류가 발생했습니다." },
       { status: 500 }
     );
   }

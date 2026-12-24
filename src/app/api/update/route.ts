@@ -36,6 +36,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error("Error in update api route:", error);
-    return NextResponse.json({ error: error.message || "평가 수정 실패" }, { status: 500 });
+    return NextResponse.json({ error: "평가 수정 실패" }, { status: 500 });
   }
 }

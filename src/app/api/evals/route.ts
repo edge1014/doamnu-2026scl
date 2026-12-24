@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
   } catch (error: any) {
     console.error("Error fetching session evaluations:", error);
     return NextResponse.json(
-      { error: error.message || "평가 목록 로드 실패" },
+      { error: "평가 목록 로드 실패" },
       { status: 500 }
     );
   }

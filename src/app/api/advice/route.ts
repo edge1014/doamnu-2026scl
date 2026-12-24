@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
     });
   } catch (error: any) {
     console.error("Error in advice api route GET:", error);
-    return NextResponse.json({ error: error.message || "AI 조언 조회 실패" }, { status: 500 });
+    return NextResponse.json({ error: "AI 조언 조회 실패" }, { status: 500 });
   }
 }
 
@@ -155,6 +155,6 @@ ${historySummary}
     });
   } catch (error: any) {
     console.error("Error in advice api route POST:", error);
-    return NextResponse.json({ error: error.message || "AI 조언 생성 및 저장 실패" }, { status: 500 });
+    return NextResponse.json({ error: "AI 조언 생성 및 저장 실패" }, { status: 500 });
   }
 }

@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
   } catch (error: any) {
     console.error("Error loading init data:", error);
     return NextResponse.json(
-      { error: error.message || "초기 데이터 로드 실패" },
+      { error: "초기 데이터 로드 실패" },
       { status: 500 }
     );
   }

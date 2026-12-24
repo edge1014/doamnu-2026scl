@@ -66,6 +66,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (error: any) {
     console.error("Error in register-professor api route:", error);
-    return NextResponse.json({ error: error.message || "교수 등록 실패" }, { status: 500 });
+    return NextResponse.json({ error: "교수 등록 실패" }, { status: 500 });
   }
 }

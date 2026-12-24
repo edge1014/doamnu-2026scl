@@ -41,6 +41,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error("Error in overall api route:", error);
-    return NextResponse.json({ error: error.message || "총평 저장 실패" }, { status: 500 });
+    return NextResponse.json({ error: "총평 저장 실패" }, { status: 500 });
   }
 }

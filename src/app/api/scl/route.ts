@@ -32,6 +32,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(mapped);
   } catch (error: any) {
     console.error("Error in scl fetch api route:", error);
-    return NextResponse.json({ error: error.message || "평가 기록 조회 실패" }, { status: 500 });
+    return NextResponse.json({ error: "평가 기록 조회 실패" }, { status: 500 });
   }
 }
