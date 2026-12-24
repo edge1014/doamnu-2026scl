@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "crypto";
 import { registerProfessor, fetchProfessors, findDefaultProfessor } from "@/lib/notion";
 
 export async function POST(req: NextRequest) {
@@ -19,12 +20,22 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 1. Verify Passcode
-    const expectedPasscode = process.env.PROFESSOR_SIGNUP_CODE || "arch2026";
-    if (!passcode) {
+    // 1. Verify Passcode (승인 패스코드는 코드가 아니라 환경변수 PROFESSOR_SIGNUP_CODE에만 둔다)
+    const expectedPasscode = process.env.PROFESSOR_SIGNUP_CODE;
+    if (!expectedPasscode) {
+      console.error("PROFESSOR_SIGNUP_CODE 환경변수가 설정되지 않았습니다.");
+      return NextResponse.json(
+        { error: "가입 승인 패스코드가 설정되지 않았습니다. 학과 관리자에게 문의해 주세요." },
+        { status: 503 }
+      );
+    }
+    if (!passcode || typeof passcode !== "string") {
       return NextResponse.json({ error: "가입 승인 패스코드를 입력해 주세요." }, { status: 400 });
     }
-    if (passcode !== expectedPasscode) {
+    const given = Buffer.from(passcode);
+    const expected = Buffer.from(expectedPasscode);
+    const passcodeMatches = given.length === expected.length && timingSafeEqual(given, expected);
+    if (!passcodeMatches) {
       return NextResponse.json({ error: "올바르지 않은 가입 승인 패스코드입니다." }, { status: 403 });
     }
 
